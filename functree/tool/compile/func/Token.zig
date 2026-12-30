@@ -1,7 +1,8 @@
 const DataType = @import("../../system/DataType.zig");
+const Map = DataType.Map;
 const StaticStringMap = DataType.StaticStringMap;
 
-pub const CharIndex = usize;
+pub const CharIndex = u32;
 pub const null_char_index: CharIndex = 0;
 pub const TokenIndex = u32;
 
@@ -66,7 +67,6 @@ pub const TokenType = enum {
     minus_equal,
     asterisk,
     asterisk_equal,
-    asterisk_asterisk,
     slash,
     slash_equal,
     ampersand,
@@ -101,6 +101,7 @@ pub const TokenType = enum {
     keyword_else,
     keyword_enum,
     keyword_error,
+    keyword_extern,
     keyword_fn,
     keyword_func,
     keyword_struct,
@@ -122,7 +123,13 @@ pub const TokenType = enum {
     keyword_var,
     keyword_while,
 };
-
+pub const KeyTokenTypeArray = [_]TokenType{ .keyword_align, .keyword_and, .keyword_asm, .keyword_break, .keyword_callconv, .keyword_catch, .keyword_comptime, .keyword_const, .keyword_continue, .keyword_defer, .keyword_else, .keyword_enum, .keyword_errdefer, .keyword_error, .keyword_extern, .keyword_fn, .keyword_for, .keyword_func, .keyword_if, .keyword_import, .keyword_in, .keyword_include, .keyword_inline, .keyword_or, .keyword_pub, .keyword_resume, .keyword_return, .keyword_struct, .keyword_switch, .keyword_test, .keyword_try, .keyword_unreachable, .keyword_union, .keyword_var, .keyword_while, .keyword_code };
+pub fn isKeyTokenType(token_type: TokenType) bool {
+    for (KeyTokenTypeArray) |tky| {
+        if (tky == token_type) return true;
+    }
+    return false;
+}
 pub const KeywordMap = StaticStringMap.t(TokenType).a(.{
     .{
         "align",
@@ -135,14 +142,6 @@ pub const KeywordMap = StaticStringMap.t(TokenType).a(.{
     .{
         "asm",
         .keyword_asm,
-    },
-    .{
-        "async",
-        .keyword_async,
-    },
-    .{
-        "await",
-        .keyword_await,
     },
     .{
         "break",
@@ -187,6 +186,10 @@ pub const KeywordMap = StaticStringMap.t(TokenType).a(.{
     .{
         "error",
         .keyword_error,
+    },
+    .{
+        "extern",
+        .keyword_extern,
     },
     .{
         "fn",
@@ -316,6 +319,10 @@ pub const OperatorMap = StaticStringMap.t(TokenType).a(.{
     },
     .{
         "|",
+        .pipe,
+    },
+    .{
+        "||",
         .pipe,
     },
     .{

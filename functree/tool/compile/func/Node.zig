@@ -95,6 +95,8 @@ pub const NodeType = enum {
     _unreachable,
     _return,
     define_fn,
+    extern_fn,
+    extern_var,
     fn_proto,
     _block,
     empty_block,

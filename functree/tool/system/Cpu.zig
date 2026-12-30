@@ -1,4 +1,4 @@
-const Memory = @import("Memory.zig");
+const Mem = @import("Mem.zig");
 
 const std = @import("std");
 pub const Arch = std.Target.Cpu.Arch;

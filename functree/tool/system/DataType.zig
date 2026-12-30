@@ -1,20 +1,56 @@
 pub const Char = @import("datatype/Char.zig");
-// pub const Date = @import("functree_system_datatype_Date.zig");
-// pub const DateTime = @import("functree_system_datatype_DateTime.zig");
-// pub const Float = @import("functree_system_datatype_Float.zig");
-// pub const Integer = @import("functree_system_datatype_Integer.zig");
-// pub const Json = @import("functree_system_datatype_Json.zig");
 pub const List = @import("datatype/List.zig");
 pub const Map = @import("datatype/Map.zig");
 pub const StringMap = @import("datatype/StringMap.zig");
 pub const StaticStringMap = @import("datatype/StaticStringMap.zig");
-// pub const Result = @import("functree_system_datatype_Result.zig");
 pub const String = @import("datatype/String.zig");
-// pub const Tensor = @import("functree_system_datatype_Tensor.zig");
 
 const std = @import("std");
 const lang = std.lang;
 
+// ── 类型转换 ──
+pub inline fn cast(comptime T: type, value: anytype) T {
+    return @as(T, value);
+}
+pub inline fn bitCast(value: anytype) @TypeOf(value) {
+    return @bitCast(value);
+}
+pub inline fn bitCast2(comptime T: type, value: anytype) T {
+    return @as(T, @bitCast(value));
+}
+pub inline fn truncate(value: anytype) @TypeOf(value) {
+    return @truncate(value);
+}
+
+pub inline fn intCast(value: anytype) @TypeOf(value) {
+    return @intCast(value);
+}
+pub inline fn intCast2(comptime T: type, value: anytype) T {
+    return @as(T, @intCast(value));
+}
+pub inline fn backToInt(comptime T: type, value: anytype) T {
+    return @as(T, @backingInt(value));
+}
+pub inline fn intFromFloat(comptime T: type, value: anytype) T {
+    return @as(T, @intFromFloat(value));
+}
+pub inline fn floatCast(value: anytype) @TypeOf(value) {
+    return @floatCast(value);
+}
+pub inline fn floatCast2(comptime T: type, value: anytype) T {
+    return @as(T, @floatCast(value));
+}
+pub inline fn floatFromInt(value: anytype) f64 {
+    return @floatFromInt(value);
+}
+pub inline fn floatFromInt2(comptime T: type, value: anytype) T {
+    return @as(T, @floatFromInt(value));
+}
+pub inline fn errorName(err: anyerror) []const u8 {
+    return @errorName(err);
+}
+
+// ── 类型内省 ──
 pub inline fn typeOf(value: anytype) type {
     return @TypeOf(value);
 }
@@ -24,86 +60,48 @@ pub inline fn typeInfo(comptime T: type) lang.Type {
 pub inline fn typeName(T: type) []const u8 {
     return @typeName(T);
 }
+pub inline fn hasDecl(comptime T: type, comptime name: []const u8) bool {
+    return @hasDecl(T, name);
+}
+pub inline fn hasField(comptime T: type, comptime name: []const u8) bool {
+    return @hasField(T, name);
+}
+pub inline fn fieldCount(comptime T: type) usize {
+    return @typeInfo(T).@"struct".fields.len;
+}
+
+// ── 编译期运算 ──
 pub inline fn sizeOf(comptime T: type) comptime_int {
     return @sizeOf(T);
 }
-pub inline fn ptrCast(T: anytype) type {
-    return @ptrCast(T);
+pub inline fn alignOf(comptime T: type) comptime_int {
+    return @alignOf(T);
 }
-pub inline fn alignCast(T: anytype) type {
-    return @alignCast(T);
+pub inline fn bitSizeOf(comptime T: type) comptime_int {
+    return @bitSizeOf(T);
 }
-
-pub inline fn abs(value: anytype) @TypeOf(value) {
-    return @abs(value);
-}
-pub inline fn sqrt(value: anytype) @TypeOf(value) {
-    return @sqrt(value);
-}
-pub inline fn sin(value: anytype) @TypeOf(value) {
-    return @sin(value);
-}
-pub inline fn cos(value: anytype) @TypeOf(value) {
-    return @cos(value);
-}
-pub inline fn tan(value: anytype) @TypeOf(value) {
-    return @tan(value);
+pub inline fn offsetOf(comptime T: type, comptime field_name: []const u8) comptime_int {
+    return @offsetOf(T, field_name);
 }
 
-pub inline fn ceil(value: anytype) @TypeOf(value) {
-    return @ceil(value);
+// ── 内存/指针 ──
+pub inline fn ptrFromInt(comptime T: type, address: usize) T {
+    return @as(T, @ptrFromInt(address));
 }
-pub inline fn floor(value: anytype) @TypeOf(value) {
-    return @floor(value);
+pub inline fn intFromPtr(ptr: anytype) usize {
+    return @intFromPtr(ptr);
 }
-pub inline fn round(value: anytype) @TypeOf(value) {
-    return @round(value);
+pub inline fn ptrCast(ptr: anytype) @TypeOf(ptr) {
+    return @ptrCast(ptr);
 }
-
-pub inline fn exp(value: anytype) @TypeOf(value) {
-    return @exp(value);
+pub inline fn ptrCast2(comptime T: type, ptr: anytype) T {
+    return @ptrCast(@alignCast(ptr));
 }
-pub inline fn exp2(value: anytype) @TypeOf(value) {
-    return @exp2(value);
+pub inline fn constCast(value: anytype) @TypeOf(value) {
+    return @constCast(value);
 }
-pub inline fn log(value: anytype) @TypeOf(value) {
-    return @log(value);
-}
-pub inline fn log2(value: anytype) @TypeOf(value) {
-    return @log2(value);
-}
-pub inline fn log10(value: anytype) @TypeOf(value) {
-    return std.math.log10(value);
-}
-
-pub inline fn min(value1: anytype, value2: anytype) @TypeOf(value1) {
-    return @min(value1, value2);
-}
-pub inline fn max(value1: anytype, value2: anytype) @TypeOf(value1) {
-    return @max(value1, value2);
-}
-pub inline fn mod(value1: anytype, value2: anytype) @TypeOf(value1) {
-    return @mod(value1, value2);
-}
-pub inline fn pow(comptime T: type, value1: anytype, value2: anytype) T {
-    return std.math.pow(T, value1, value2);
-}
-
-pub inline fn intCast(comptime T: type, value: anytype) T {
-    return @as(T, @intCast(value));
-}
-pub inline fn backToInt(comptime T: type, value: anytype) T {
-    return @as(T, @backingInt(value));
-}
-pub inline fn intFromFloat(comptime T: type, value: anytype) T {
-    return @as(T, @intFromFloat(value));
-}
-
-pub inline fn floatCast(comptime T: type, value: anytype) T {
-    return @as(T, @floatCast(value));
-}
-pub inline fn floatFromInt(comptime T: type, value: anytype) T {
-    return @as(T, @floatFromInt(value));
+pub inline fn volatileCast(comptime T: type, value: anytype) T {
+    return @volatileCast(value);
 }
 
 const DataType = @This();

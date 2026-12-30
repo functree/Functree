@@ -1,10 +1,8 @@
 pub const DataType = @import("system/DataType.zig");
 pub const Io = @import("system/Io.zig");
-pub const Console = Io.Console;
-pub const Fs = @import("system/Fs.zig");
-pub const Memory = @import("system/Memory.zig");
+const Console = Io.Console;
+pub const Mem = @import("system/Mem.zig");
 pub const Process = @import("system/Process.zig");
-
 pub const Cpu = @import("system/Cpu.zig");
 pub const Os = @import("system/Os.zig");
 

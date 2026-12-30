@@ -1,15 +1,13 @@
-pub const Config = @import("functree/tool/Config.zig");
-
+const Config = @import("functree/tool/Config.zig");
 const System = @import("functree/tool/System.zig");
-const Memory = System.Memory;
+const Mem = System.Mem;
 const Process = System.Process;
-const Io = System.Io;
-const Console = Io.Console;
+const Console = System.Io.Console;
 const DataType = System.DataType;
 const String = DataType.String;
 const StringMap = DataType.StringMap;
 const List = DataType.List;
-const Fs = System.Fs;
+const Fs = System.Io.Fs;
 const Dir = Fs.Dir;
 
 const Compile = @import("functree/tool/Compile.zig");
@@ -24,31 +22,43 @@ const normal_usage =
     \\           Functree help
     \\
 ;
+
 pub fn main(init: Process.Init) !void {
-    var memory = Memory.a();
-    memory.f();
-    defer memory.d();
-    const args = try init.minimal.args.toSlice(memory.allocator());
+    var mem = Mem.a();
+    mem.f();
+    mem.setIo(init.io);
+    defer mem.d();
+    const args = try init.minimal.args.toSlice(mem.allocator());
     if (args.len == 1) {
-        Console.print2("{s}", .{normal_usage});
+        Console.print2("{s}", .{
+            normal_usage,
+        });
         return;
     }
     const output_type_str = args[1];
-    if (!String.equalStr(output_type_str, "version") and !String.equalStr(output_type_str, "help") and args.len < 3) {
-        Console.print2("{s}\n", .{normal_usage});
+    if (!String.eqlStr(output_type_str, "version") and !String.eqlStr(output_type_str, "help") and args.len < 3) {
+        Console.print2("{s}\n", .{
+            normal_usage,
+        });
         fatal("Functree expected 2 args or more.", .{});
     } else {
         const output_type = Config.OutPutTypeMap.get(output_type_str);
         if (output_type == null) {
-            Console.print2("{s}", .{normal_usage});
+            Console.print2("{s}", .{
+                normal_usage,
+            });
             fatal("only support 7 output type.", .{});
         }
         Config.output_type = output_type.?;
         if (output_type.? == .help) {
-            Console.print2("{s}", .{normal_usage});
+            Console.print2("{s}", .{
+                normal_usage,
+            });
             return;
         } else if (output_type.? == .version) {
-            Console.print2("{s}", .{Config.version});
+            Console.print2("{s}", .{
+                Config.version,
+            });
             return;
         }
         const main_source_file_path = args[2];
@@ -57,7 +67,7 @@ pub fn main(init: Process.Init) !void {
             fatal("main source file path is invalid, file's suffix must be `.func`.", .{});
         }
         // Functree.func
-        if (!String.equalStr(main_source_file_path, "Functree.func")) {
+        if (!String.eqlStr(main_source_file_path, "Functree.func")) {
             if (!String.startWithStr(main_source_file_path, "functree/")) {
                 fatal("main source file path must begin with 'functree/'.", .{});
             }
@@ -68,7 +78,7 @@ pub fn main(init: Process.Init) !void {
         }
         Config.main_source_file_path = main_source_file_path;
     }
-    var extra_arg_list = List.t([]const u8).a(&memory);
+    var extra_arg_list = List.t([]const u8).a(&mem);
     if (args.len > 3) {
         for (args, 0..) |arg, index| {
             if (index >= 3) {
@@ -77,20 +87,20 @@ pub fn main(init: Process.Init) !void {
         }
     }
     Config.extra_cmd_args = try extra_arg_list.toArray();
-    var current_dir = try Dir.getCurrentDir(&memory);
+    var current_dir = try Dir.getCurrentDir(&mem);
     defer current_dir.d();
-    const absolute_path = try current_dir.getAbsolutePath();
-    const output_tmp_dir_absolute_path = try Fs.joinPath(&memory, &.{ absolute_path, Config.output_tmp_dir_path });
-    if (Dir.existPath(&memory, output_tmp_dir_absolute_path)) {
-        try Dir.deleteAll(&memory, output_tmp_dir_absolute_path);
+    const absolute_path = try current_dir.getAbsPath();
+    const output_tmp_dir_absolute_path = try Fs.joinPath(&mem, &.{ absolute_path, Config.output_tmp_dir_path });
+    if (Dir.existPath(&mem, output_tmp_dir_absolute_path)) {
+        try Dir.deleteAll(&mem, output_tmp_dir_absolute_path);
     }
-    try Dir.createDirPath(&memory, output_tmp_dir_absolute_path);
+    try Dir.createDirPath(&mem, output_tmp_dir_absolute_path);
     Config.output_tmp_dir_absolute_path = output_tmp_dir_absolute_path;
-    var compile = try Compile.a(&memory);
+    var compile = try Compile.a(&mem);
     defer {
         compile.d();
         if (!Config.reserve_target_code_file and !Config.reserve_token_file and !Config.reserve_code_node_file) {
-            // Dir.deleteAll(&memory, Config.output_tmp_dir_absolute_path) catch {};
+            Dir.deleteAll(&mem, Config.output_tmp_dir_absolute_path) catch {};
         }
     }
     compile.make(init.environ_map);

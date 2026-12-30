@@ -1,18 +1,18 @@
+pub const TargetCode = @import("gen/TargetCode.zig");
+pub const GenZigCode = @import("gen/GenZigCode.zig");
+
 const System = @import("../System.zig");
-const Memory = System.Memory;
+const Mem = System.Mem;
 const DataType = System.DataType;
 const List = DataType.List;
 
 const Func = @import("Func.zig");
-const TargetCode = @import("gen/TargetCode.zig");
-const GenZigCode = @import("gen/GenZigCode.zig");
 
-pub fn genTargetCodeList(memory: *Memory, _func: Func) !List.t(TargetCode) {
-    var gen = GenZigCode.a(memory, _func);
+pub fn genTargetCodeList(mem: *Mem, _func: Func) !List.t(TargetCode) {
+    var gen = GenZigCode.a(mem, _func);
     defer gen.d();
     return try gen.genTargetCodeList();
 }
-
 pub const GenError = error{
     invalid_code_type,
     open_include_file_fail,
